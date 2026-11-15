@@ -158,13 +158,15 @@ class CloudflareWorkersAIClient:
 
         scored_sentences = []
         for chunk in retrieved_chunks:
-            sentences = re.split(r"(?<=[.!?])\s+", chunk.text.strip())
+            chunk_text = getattr(chunk, "text", getattr(chunk, "content_excerpt", "")) or ""
+            fn = getattr(chunk, "filename", "document") or "document"
+            sentences = re.split(r"(?<=[.!?])\s+", chunk_text.strip())
             for sent in sentences:
                 sent_clean = sent.strip()
                 if len(sent_clean) < 20:
                     continue
                 overlap = sum(1 for kw in keywords if kw in sent_clean.lower())
-                scored_sentences.append((overlap, sent_clean, chunk.filename))
+                scored_sentences.append((overlap, sent_clean, fn))
 
         scored_sentences.sort(key=lambda x: x[0], reverse=True)
         top_sentences = [s[1] for s in scored_sentences[:4] if s[0] > 0]
@@ -173,6 +175,8 @@ class CloudflareWorkersAIClient:
             body = " ".join(top_sentences)
             return f"Based on the retrieved source documents:\n\n{body}"
         else:
-            primary_text = retrieved_chunks[0].text.strip()
-            excerpt = primary_text[:400] + ("..." if len(primary_text) > 400 else "")
-            return f"Based on the retrieved context from {retrieved_chunks[0].filename}:\n\n{excerpt}"
+            first_chunk = retrieved_chunks[0]
+            first_text = getattr(first_chunk, "text", getattr(first_chunk, "content_excerpt", "")) or ""
+            fn = getattr(first_chunk, "filename", "document") or "document"
+            excerpt = first_text[:400] + ("..." if len(first_text) > 400 else "")
+            return f"Based on the retrieved context from {fn}:\n\n{excerpt}"

@@ -130,6 +130,12 @@ def client(
         DOCUMENTS_DIR=temp_dir / "documents",
         QDRANT_COLLECTION_NAME="test_collection",
         ENABLE_FALLBACK_GENERATOR=True,
+        VECTOR_STORAGE_BACKEND="qdrant",
+        DOCUMENT_STORAGE_BACKEND="local",
+        DATABASE_URL=None,
+        SUPABASE_DB_URL=None,
+        SQLITE_DB_PATH=temp_dir / "veriweave.db",
+        RELEVANCE_GRADE_THRESHOLD=0.3,
     )
 
     pipeline = IngestionPipeline(
@@ -201,6 +207,41 @@ def client(
         fusion_engine=rrf_engine,
     )
 
+    from backend.app.routing.classifier import RouteClassifier
+    from backend.app.routing.handlers.vector_handler import VectorRouteHandler
+    from backend.app.routing.handlers.sql_handler import SQLRouteHandler
+    from backend.app.routing.handlers.web_handler import WebRouteHandler
+    from backend.app.routing.orchestrator import RoutingOrchestrator
+    from backend.app.web_search.factory import get_web_search_provider
+    from backend.app.adaptive.workflow import AdaptiveRAGWorkflow
+    from backend.app.adaptive.relevance_grader import EvidenceRelevanceGrader
+    from backend.app.adaptive.query_rewriter import AdaptiveQueryRewriter
+    from backend.app.adaptive.grounding_validator import GroundingValidator
+    from backend.app.generation.grounded_generator import GroundedAnswerGenerator
+    from backend.app.api.deps import get_routing_orchestrator, get_adaptive_workflow
+
+    classifier = RouteClassifier(ollama_client=ollama)
+    vector_handler = VectorRouteHandler(orchestrator=orchestrator)
+    sql_handler = SQLRouteHandler(ollama_client=ollama)
+    web_handler = WebRouteHandler(provider=get_web_search_provider())
+    routing_orchestrator = RoutingOrchestrator(
+        classifier=classifier,
+        vector_handler=vector_handler,
+        sql_handler=sql_handler,
+        web_handler=web_handler,
+    )
+    generator = GroundedAnswerGenerator(ollama_client=ollama)
+    grader = EvidenceRelevanceGrader(ollama_client=ollama, default_threshold=0.3)
+    rewriter = AdaptiveQueryRewriter(ollama_client=ollama)
+    validator = GroundingValidator(ollama_client=ollama)
+    adaptive_workflow = AdaptiveRAGWorkflow(
+        routing_orchestrator=routing_orchestrator,
+        relevance_grader=grader,
+        query_rewriter=rewriter,
+        grounding_validator=validator,
+        generator=generator,
+    )
+
     app.dependency_overrides[get_settings] = lambda: test_settings
     app.dependency_overrides[get_storage_manager] = lambda: test_storage
     app.dependency_overrides[get_embedding_model] = lambda: mock_embeddings
@@ -208,6 +249,8 @@ def client(
     app.dependency_overrides[get_retriever] = lambda: baseline_retriever
     app.dependency_overrides[get_sparse_retriever] = lambda: sparse_retriever
     app.dependency_overrides[get_retrieval_orchestrator] = lambda: orchestrator
+    app.dependency_overrides[get_routing_orchestrator] = lambda: routing_orchestrator
+    app.dependency_overrides[get_adaptive_workflow] = lambda: adaptive_workflow
 
     with TestClient(app) as test_client:
         yield test_client

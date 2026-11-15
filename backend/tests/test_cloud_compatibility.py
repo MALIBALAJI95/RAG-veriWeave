@@ -22,16 +22,17 @@ class TestSettingsCloudConfig:
     def test_database_url_normalization(self):
         settings = Settings(
             DATABASE_URL="postgres://user:pass@host:5432/dbname",
+            SUPABASE_DB_URL=None,
             VECTOR_STORAGE_BACKEND="pgvector",
         )
-        assert settings.resolved_database_url == "postgresql://user:pass@host:5432/dbname"
+        assert settings.resolved_database_url == "postgresql+psycopg2://user:pass@host:5432/dbname"
 
     def test_supabase_db_url_precedence(self):
         settings = Settings(
             DATABASE_URL="postgresql://user:pass@host1:5432/db1",
             SUPABASE_DB_URL="postgresql://user:pass@host2:5432/db2",
         )
-        assert settings.resolved_database_url == "postgresql://user:pass@host2:5432/db2"
+        assert settings.resolved_database_url == "postgresql+psycopg2://user:pass@host2:5432/db2"
 
     def test_empty_database_url(self):
         settings = Settings(DATABASE_URL=None, SUPABASE_DB_URL=None)
@@ -187,7 +188,7 @@ class TestSupabasePgVectorStorageManager:
     @patch("backend.app.storage.supabase_pgvector.create_engine")
     def test_manager_init_normalizes_url(self, mock_engine):
         mgr = SupabasePgVectorStorageManager("postgres://user:pass@host:5432/db")
-        assert mgr.database_url == "postgresql://user:pass@host:5432/db"
+        assert mgr.database_url == "postgresql+psycopg2://user:pass@host:5432/db"
 
     @patch("backend.app.storage.supabase_pgvector.create_engine")
     def test_ensure_collection_executes_ddl(self, mock_engine_factory):

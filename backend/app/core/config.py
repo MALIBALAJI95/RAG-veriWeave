@@ -111,12 +111,14 @@ class Settings(BaseSettings):
 
     @property
     def resolved_database_url(self) -> Optional[str]:
-        """Return normalized PostgreSQL URL if provided (converting postgres:// to postgresql://)."""
+        """Return normalized PostgreSQL URL if provided (converting to postgresql+psycopg2://)."""
         raw_url = self.SUPABASE_DB_URL or self.DATABASE_URL
         if not raw_url:
             return None
         if raw_url.startswith("postgres://"):
-            return raw_url.replace("postgres://", "postgresql://", 1)
+            return raw_url.replace("postgres://", "postgresql+psycopg2://", 1)
+        if raw_url.startswith("postgresql://"):
+            return raw_url.replace("postgresql://", "postgresql+psycopg2://", 1)
         return raw_url
 
     def ensure_directories(self) -> None:

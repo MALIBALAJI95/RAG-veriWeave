@@ -68,17 +68,18 @@ class GroundedAnswerGenerator:
             if hasattr(item, "to_citation"):
                 citations.append(item.to_citation(citation_id=idx))
             else:
-                snippet = item.text.strip().replace("\n", " ")
+                raw_text = getattr(item, "text", getattr(item, "content_excerpt", str(item))) or ""
+                snippet = raw_text.strip().replace("\n", " ")
                 if len(snippet) > 180:
                     snippet = snippet[:180] + "..."
                 citations.append(
                     Citation(
                         citation_id=idx,
-                        doc_id=item.doc_id,
-                        filename=item.filename,
-                        page_number=item.page_number,
-                        chunk_index=item.chunk_index,
-                        score=round(item.score, 4),
+                        doc_id=getattr(item, "doc_id", "doc") or "doc",
+                        filename=getattr(item, "filename", "document") or "document",
+                        page_number=getattr(item, "page_number", 1) or 1,
+                        chunk_index=getattr(item, "chunk_index", 0) or 0,
+                        score=round(getattr(item, "score", 1.0) or 1.0, 4),
                         snippet=snippet,
                     )
                 )

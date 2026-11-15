@@ -22,9 +22,11 @@ class SupabasePgVectorStorageManager:
         if not database_url:
             raise VectorStorageError("PostgreSQL database URL is required for SupabasePgVectorStorageManager")
 
-        # Normalize URL scheme for SQLAlchemy (postgres:// -> postgresql://)
+        # Normalize URL scheme for SQLAlchemy (postgres:// -> postgresql+psycopg2://)
         if database_url.startswith("postgres://"):
-            database_url = database_url.replace("postgres://", "postgresql://", 1)
+            database_url = database_url.replace("postgres://", "postgresql+psycopg2://", 1)
+        elif database_url.startswith("postgresql://"):
+            database_url = database_url.replace("postgresql://", "postgresql+psycopg2://", 1)
 
         self.database_url = database_url
         self.engine: Engine = create_engine(
@@ -109,7 +111,7 @@ class SupabasePgVectorStorageManager:
             )
             VALUES (
                 :chunk_id, :doc_id, :filename, :page_number, :chunk_index,
-                :text, :char_start, :char_end, :token_count_estimate, :metadata::jsonb, :embedding
+                :text, :char_start, :char_end, :token_count_estimate, CAST(:metadata AS jsonb), CAST(:embedding AS vector)
             )
             ON CONFLICT (chunk_id) DO UPDATE SET
                 doc_id = EXCLUDED.doc_id,
@@ -189,10 +191,10 @@ class SupabasePgVectorStorageManager:
             SELECT
                 chunk_id, doc_id, filename, page_number, chunk_index,
                 text, char_start, char_end, token_count_estimate, metadata,
-                1.0 - (embedding <=> :query_emb::vector) AS score
+                1.0 - (embedding <=> CAST(:query_emb AS vector)) AS score
             FROM {collection_name}
             WHERE {where_sql}
-            ORDER BY embedding <=> :query_emb::vector ASC
+            ORDER BY embedding <=> CAST(:query_emb AS vector) ASC
             LIMIT :top_k;
         """
 
