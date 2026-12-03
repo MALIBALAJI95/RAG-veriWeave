@@ -33,16 +33,26 @@ async def check_health(
     try:
         col_info = storage.get_collection_info(settings.QDRANT_COLLECTION_NAME)
         engine_name = col_info.get("backend") or ("Supabase pgvector" if settings.VECTOR_STORAGE_BACKEND in ("pgvector", "supabase") else "Qdrant (persistent disk)")
-        components["vector_storage"] = ComponentStatus(
-            status="ok",
-            details={
-                "engine": engine_name,
-                "storage_path": str(settings.QDRANT_STORAGE_PATH) if engine_name.startswith("Qdrant") else "Cloud PostgreSQL (pgvector)",
-                "collection": settings.QDRANT_COLLECTION_NAME,
-                "vectors_count": col_info.get("vectors_count", 0),
-                "points_count": col_info.get("points_count", 0),
-            },
-        )
+        if col_info.get("status") == "unknown" or "error" in col_info:
+            components["vector_storage"] = ComponentStatus(
+                status="error",
+                details={
+                    "engine": engine_name,
+                    "collection": settings.QDRANT_COLLECTION_NAME,
+                    "error": col_info.get("error", "Vector store unreachable"),
+                },
+            )
+        else:
+            components["vector_storage"] = ComponentStatus(
+                status="ok",
+                details={
+                    "engine": engine_name,
+                    "storage_path": str(settings.QDRANT_STORAGE_PATH) if engine_name.startswith("Qdrant") else "Cloud PostgreSQL (pgvector)",
+                    "collection": settings.QDRANT_COLLECTION_NAME,
+                    "vectors_count": col_info.get("vectors_count", 0),
+                    "points_count": col_info.get("points_count", 0),
+                },
+            )
     except Exception as e:
         components["vector_storage"] = ComponentStatus(
             status="error",

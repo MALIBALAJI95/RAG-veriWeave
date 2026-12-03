@@ -37,10 +37,14 @@ from backend.app.generation.cloudflare_client import CloudflareWorkersAIClient
 def get_storage_manager() -> StorageManagerType:
     settings = get_settings()
     manager = create_storage_manager(settings)
-    manager.ensure_collection(
-        collection_name=settings.QDRANT_COLLECTION_NAME,
-        vector_size=settings.EMBEDDING_DIMENSION,
-    )
+    try:
+        manager.ensure_collection(
+            collection_name=settings.QDRANT_COLLECTION_NAME,
+            vector_size=settings.EMBEDDING_DIMENSION,
+        )
+    except Exception as e:
+        from backend.app.core.logging import get_logger
+        get_logger(__name__).warning(f"Storage collection ensure deferred (backend unreachable): {e}")
     return manager
 
 
