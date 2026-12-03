@@ -35,7 +35,7 @@ services:
       - key: ENABLE_FALLBACK_GENERATOR
         value: true
       - key: CORS_ORIGINS
-        value: "*"
+        value: '["*"]'
       - key: SUPABASE_DB_URL
         sync: false
       - key: CLOUDFLARE_ACCOUNT_ID
