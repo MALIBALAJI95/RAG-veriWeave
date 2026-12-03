@@ -9,7 +9,7 @@ from backend.app.generation.ollama_client import OllamaClient
 logger = get_logger(__name__)
 
 SQL_GENERATION_PROMPT = """You are a SQL generator for a structured document catalog database.
-Given a user's question, write a single read-only SQLite SELECT query to retrieve the answer.
+Given a user's question, write a single read-only standard ANSI SQL (PostgreSQL and SQLite compatible) SELECT query to retrieve the answer.
 
 Database Schema:
 - Table `documents`:
@@ -92,7 +92,7 @@ class NLToSQLTranslator:
                 prompt = SQL_GENERATION_PROMPT.format(question=question)
                 raw_sql, _, is_fallback = self.client.generate(
                     prompt=prompt,
-                    system_prompt="You generate strictly formatted SQLite SELECT queries without explanations.",
+                    system_prompt="You generate strictly formatted ANSI SQL SELECT queries without explanations.",
                 )
                 if not is_fallback and raw_sql:
                     cleaned_sql = raw_sql.strip().replace("```sql", "").replace("```", "").strip()

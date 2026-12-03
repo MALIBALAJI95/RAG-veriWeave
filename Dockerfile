@@ -9,10 +9,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
-# Upgrade pip and install Python dependencies
-COPY backend/requirements.txt /app/backend/requirements.txt
+# Upgrade pip and install cloud-optimized Python dependencies (no heavy PyTorch GPU/CUDA wheels)
+COPY backend/requirements.cloud.txt /app/backend/requirements.cloud.txt
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -r /app/backend/requirements.txt
+    pip install --no-cache-dir -r /app/backend/requirements.cloud.txt
 
 # Copy backend source code
 COPY backend /app/backend

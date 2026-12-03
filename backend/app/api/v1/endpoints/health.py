@@ -52,12 +52,14 @@ async def check_health(
     # Check Embeddings
     try:
         dim = embeddings.dimension
+        is_cf_emb = (settings.EMBEDDING_PROVIDER or "").lower() == "cloudflare" and bool(settings.CLOUDFLARE_ACCOUNT_ID)
         components["embeddings"] = ComponentStatus(
             status="ok",
             details={
-                "model_name": settings.EMBEDDING_MODEL_NAME,
+                "provider": "cloudflare" if is_cf_emb else "local",
+                "model_name": settings.CLOUDFLARE_EMBEDDING_MODEL if is_cf_emb else settings.EMBEDDING_MODEL_NAME,
                 "dimension": dim,
-                "device": settings.EMBEDDING_DEVICE,
+                "device": "cloud-api" if is_cf_emb else settings.EMBEDDING_DEVICE,
             },
         )
     except Exception as e:

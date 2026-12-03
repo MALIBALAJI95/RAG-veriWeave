@@ -4,7 +4,6 @@ from functools import lru_cache
 from backend.app.core.config import Settings, get_settings
 from backend.app.database.session import init_db
 from backend.app.embeddings.base import BaseEmbeddings
-from backend.app.embeddings.sentence_transformer import SentenceTransformerEmbeddings
 from backend.app.generation.grounded_generator import GroundedAnswerGenerator
 from backend.app.generation.ollama_client import OllamaClient
 from backend.app.ingestion.pipeline import IngestionPipeline
@@ -56,6 +55,8 @@ def get_embedding_model() -> BaseEmbeddings:
             model=settings.CLOUDFLARE_EMBEDDING_MODEL,
             dimension=settings.EMBEDDING_DIMENSION,
         )
+    from backend.app.embeddings.sentence_transformer import SentenceTransformerEmbeddings
+
     return SentenceTransformerEmbeddings(
         model_name=settings.EMBEDDING_MODEL_NAME,
         device=settings.EMBEDDING_DEVICE,

@@ -8,7 +8,6 @@ import httpx
 from backend.app.core.exceptions import EmbeddingError
 from backend.app.core.logging import get_logger
 from backend.app.embeddings.base import BaseEmbeddings
-from backend.app.embeddings.sentence_transformer import SentenceTransformerEmbeddings
 
 logger = get_logger(__name__)
 
@@ -31,7 +30,7 @@ class CloudflareEmbeddings(BaseEmbeddings):
         self._dimension = dimension
         self.timeout_seconds = timeout_seconds
         self.fallback_local = fallback_local
-        self._local_fallback_model: Optional[SentenceTransformerEmbeddings] = None
+        self._local_fallback_model = None
         self.endpoint = (
             f"https://api.cloudflare.com/client/v4/accounts/{self.account_id}/ai/run/{self.model}"
             if self.account_id
@@ -43,9 +42,11 @@ class CloudflareEmbeddings(BaseEmbeddings):
     def dimension(self) -> int:
         return self._dimension
 
-    def _get_local_fallback(self) -> SentenceTransformerEmbeddings:
+    def _get_local_fallback(self):
         """Lazily initialize local sentence-transformers model as fallback."""
         if self._local_fallback_model is None:
+            from backend.app.embeddings.sentence_transformer import SentenceTransformerEmbeddings
+
             logger.info("Initializing local SentenceTransformerEmbeddings as Cloudflare fallback...")
             self._local_fallback_model = SentenceTransformerEmbeddings(
                 model_name="sentence-transformers/all-MiniLM-L6-v2",
