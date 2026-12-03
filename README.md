@@ -4,12 +4,31 @@
 
 [![Python](https://img.shields.io/badge/Python-3.12-blue.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-green.svg)](https://fastapi.tiangolo.com/)
-[![Qdrant](https://img.shields.io/badge/Qdrant-Persistent%20Disk-red.svg)](https://qdrant.tech/)
-[![HuggingFace](https://img.shields.io/badge/Sentence--Transformers-all--MiniLM--L6--v2-yellow.svg)](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)
-[![CrossEncoder](https://img.shields.io/badge/Cross--Encoder-ms--marco--MiniLM--L--6--v2-orange.svg)](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L-6-v2)
+[![React](https://img.shields.io/badge/React-18%20%2B%20TypeScript-61dafb.svg)](https://react.dev/)
 [![LangGraph](https://img.shields.io/badge/LangGraph-Adaptive%20Corrective%20RAG-brightgreen.svg)](https://langchain-ai.github.io/langgraph/)
-[![Tests](https://img.shields.io/badge/Tests-69%2F69%20Passing-brightgreen.svg)]()
+[![Supabase pgvector](https://img.shields.io/badge/Supabase-pgvector-3ECF8E.svg)](https://supabase.com/)
+[![Cloudflare Workers AI](https://img.shields.io/badge/Cloudflare-Workers%20AI-F38020.svg)](https://developers.cloudflare.com/workers-ai/)
+[![Live Demo](https://img.shields.io/badge/Live%20App-veriweave.vercel.app-black.svg)](https://veriweave.vercel.app)
+[![Tests](https://img.shields.io/badge/Tests-87%2F87%20Passing-brightgreen.svg)]()
 [![License](https://img.shields.io/badge/License-MIT-purple.svg)](LICENSE)
+
+---
+
+## Live Cloud Deployment & Demo
+
+- **Live Web Application (Vercel):** [https://veriweave.vercel.app](https://veriweave.vercel.app)
+- **Live Backend API & Swagger Docs (Render):** [https://veriweave-api.onrender.com/docs](https://veriweave-api.onrender.com/docs)
+- **Recorded Live Walkthrough Video:** [docs/demo/veriweave_live_demo.mp4](docs/demo/veriweave_live_demo.mp4)
+- **Cloud Setup & Architecture Guide:** [DEPLOYMENT.md](DEPLOYMENT.md)
+
+| Layer | Cloud Provider (Free Tier) | Purpose |
+| :--- | :--- | :--- |
+| **Frontend UI** | **Vercel** | React 18 + Vite + TypeScript SPA with Tailwind CSS & Recharts |
+| **Backend API** | **Render** | FastAPI + LangGraph Adaptive RAG Engine + Intelligent Routing |
+| **Vector & SQL DB** | **Supabase** | PostgreSQL 17 with `pgvector` (384-dim HNSW cosine index) & blob persistence |
+| **LLM & Embeddings** | **Cloudflare Workers AI** | `@cf/meta/llama-3.1-8b-instruct-fast` & `@cf/baai/bge-small-en-v1.5` |
+
+> *(Local Mode is also fully supported out of the box using on-disk Qdrant, SQLite, Sentence-Transformers, and Ollama.)*
 
 ---
 
@@ -148,7 +167,7 @@ Evaluated across **100 diverse evaluation queries** (25 direct, 20 noisy convers
 ### 4.1 Prerequisites & Installation
 ```bash
 # Clone repository
-git clone https://github.com/your-username/RAG-veriWeave.git
+git clone https://github.com/MALIBALAJI95/RAG-veriWeave.git
 cd RAG-veriWeave
 
 # Create virtual environment
@@ -164,7 +183,7 @@ cp .env.example .env
 ```bash
 .venv/bin/pytest backend/tests -v
 ```
-All **69 tests pass in under 1 second** (`69 passed in 0.97s`).
+All **87 tests pass** (`.venv/bin/pytest backend/tests -v`), covering ingestion, chunking, dense/BM25/HyDE/multi-query/fusion retrieval, intelligent SQL/web routing, LangGraph adaptive self-correction, and Supabase `pgvector` / Cloudflare Workers AI compatibility.
 
 ### 4.3 Run Live Multi-Strategy Verification & Benchmarks
 ```bash
@@ -264,6 +283,5 @@ curl -X POST http://127.0.0.1:8000/api/v1/chat \
 - [x] **Phase 2**: Advanced Query Transformation & Retrieval (Multi-Query, HyDE, Query Decomposition, RAG Fusion, RRF, Hybrid Dense + BM25 Sparse Search, Metadata Filtering, Cross-Encoder Reranking, Quantitative Benchmarking).
 - [x] **Phase 3**: Intelligent Multi-Path Query Routing (Semantic Routing, SQL Structured Database Routing, Safeguarded Query Execution, Web Search Provider Abstraction, Multi-Source Synthesis).
 - [x] **Phase 4**: Adaptive & Corrective RAG with LangGraph (Document Relevance Grading, Query Rewriting, Hallucination Checking, Self-Correction Loops).
-- [ ] **Phase 5**: Kaggle GPU Model Training & Fine-Tuning (Sentence Transformers Contrastive Learning / MultipleNegativesRankingLoss, Cross-Encoder Fine-Tuning, MRR / NDCG Evaluation).
-- [ ] **Phase 6**: Quantitative Evaluation & Benchmarking (RAG Triad Metrics: Context Relevance, Groundedness, Answer Relevance, Latency Profiling).
-- [ ] **Phase 7**: Full-Stack React + TypeScript UI & Docker Containerization.
+- [x] **Full-Stack UI & Cloud Deployment**: React 18 + TypeScript + Vite workspace (`/app/chat`, `/app/knowledge`, `/app/inspector`, `/app/dashboard`, `/app/settings`), Docker containerization, and 100% free-tier cloud deployment across Vercel, Render, Supabase (`pgvector`), and Cloudflare Workers AI.
+- [ ] **Phase 5 (Optional / Kaggle GPU)**: Custom Model Fine-Tuning (Sentence Transformers Contrastive Learning / MultipleNegativesRankingLoss, Cross-Encoder Fine-Tuning).
