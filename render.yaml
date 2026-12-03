@@ -29,7 +29,7 @@ services:
       - key: ENABLE_ADAPTIVE_RAG
         value: true
       - key: CLOUDFLARE_LLM_MODEL
-        value: "@cf/meta/llama-3.2-1b-instruct"
+        value: "@cf/meta/llama-3.1-8b-instruct-fast"
       - key: CLOUDFLARE_EMBEDDING_MODEL
         value: "@cf/baai/bge-small-en-v1.5"
       - key: ENABLE_FALLBACK_GENERATOR

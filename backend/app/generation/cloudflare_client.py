@@ -21,7 +21,7 @@ class CloudflareWorkersAIClient:
         self,
         account_id: Optional[str] = None,
         api_token: Optional[str] = None,
-        model: str = "@cf/meta/llama-3.2-1b-instruct",
+        model: str = "@cf/meta/llama-3.1-8b-instruct-fast",
         timeout_seconds: float = 30.0,
         temperature: float = 0.1,
         enable_fallback: bool = True,
@@ -55,11 +55,11 @@ class CloudflareWorkersAIClient:
         }
         # Run lightweight test ping with a minimal token query
         try:
-            with httpx.Client(timeout=4.0) as client:
+            with httpx.Client(timeout=8.0) as client:
                 res = client.post(
                     self.endpoint,
                     headers=headers,
-                    json={"prompt": "ping", "max_tokens": 1},
+                    json={"messages": [{"role": "user", "content": "ping"}], "max_tokens": 1},
                 )
                 if res.status_code == 200:
                     return True, {
@@ -116,8 +116,14 @@ class CloudflareWorkersAIClient:
                     if res.status_code == 200:
                         data = res.json()
                         result = data.get("result", {})
-                        # Cloudflare returns 'response' field or 'text'
-                        response_text = result.get("response") or result.get("text") or ""
+                        # Support both Cloudflare legacy ('response'/'text') and OpenAI-style ('choices') payloads
+                        choices = result.get("choices") or []
+                        choice_text = (
+                            choices[0].get("message", {}).get("content", "")
+                            if choices and isinstance(choices[0], dict)
+                            else ""
+                        )
+                        response_text = result.get("response") or result.get("text") or choice_text or ""
                         if response_text.strip():
                             return response_text.strip(), f"cloudflare:{self.model}", False
                     else:

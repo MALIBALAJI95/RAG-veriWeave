@@ -97,7 +97,7 @@ class Settings(BaseSettings):
     LLM_PROVIDER: str = "ollama"  # "ollama", "cloudflare", "fallback"
     CLOUDFLARE_ACCOUNT_ID: Optional[str] = None
     CLOUDFLARE_API_TOKEN: Optional[str] = None
-    CLOUDFLARE_LLM_MODEL: str = "@cf/meta/llama-3.2-1b-instruct"
+    CLOUDFLARE_LLM_MODEL: str = "@cf/meta/llama-3.1-8b-instruct-fast"
     EMBEDDING_PROVIDER: str = "local"  # "local" or "cloudflare"
     CLOUDFLARE_EMBEDDING_MODEL: str = "@cf/baai/bge-small-en-v1.5"
 
